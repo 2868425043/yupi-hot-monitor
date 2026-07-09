@@ -1,9 +1,16 @@
 import { OpenRouter } from '@openrouter/sdk';
 import type { AIAnalysis } from '../types.js';
 
-const openRouter = new OpenRouter({
-  apiKey: process.env.OPENROUTER_API_KEY ?? ''
-});
+function getOpenRouter(): OpenRouter {
+  const apiKey = process.env.OPENROUTER_API_KEY ?? '';
+  return new OpenRouter({ apiKey });
+}
+
+function ensureOpenRouterKey(): void {
+  if (!process.env.OPENROUTER_API_KEY) {
+    throw new Error('OPENROUTER_API_KEY is not configured');
+  }
+}
 
 // ========== Query Expansion（查询扩展） ==========
 
@@ -30,6 +37,7 @@ export async function expandKeyword(keyword: string): Promise<string[]> {
   }
 
   try {
+    const openRouter = getOpenRouter();
     const result = await openRouter.chat.send({
       model: 'deepseek/deepseek-v3.2',
       messages: [
@@ -165,6 +173,8 @@ export async function analyzeContent(content: string, keyword: string, preMatchR
   }
 
   try {
+    ensureOpenRouterKey();
+    const openRouter = getOpenRouter();
     const prompt = buildAnalysisPrompt(keyword, matchResult);
 
     const result = await openRouter.chat.send({
